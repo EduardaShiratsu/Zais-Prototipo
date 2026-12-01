@@ -140,6 +140,29 @@ function viewPainel(ctx) {
 // =====================================================================
 // Gestão das mesas de um baile
 // =====================================================================
+const CSS_FOLHA = `
+@page { size: A4 landscape; margin: 6mm; }
+* { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; font-family: Arial, Helvetica, sans-serif; color: #000; background: #fff; }
+.barra { padding: 10px; background: #eee; display: flex; gap: 12px; align-items: center; font-size: 16px; }
+.barra button { font-size: 20px; padding: 10px 18px; border-radius: 10px; border: 0; background: #7a1f2b; color: #fff; font-weight: 700; }
+@media print { .barra { display: none; } }
+#folha-impressao { display: flex; flex-direction: column; width: 285mm; height: 195mm; margin: 6mm auto; }
+@media print { #folha-impressao { width: 100%; height: 195mm; margin: 0; } }
+.pc-topo { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 1.5pt solid #000; padding-bottom: 1.5mm; margin-bottom: 2mm; }
+.pc-topo h1 { font-size: 15pt; margin: 0; } .pc-topo p { margin: 0; font-size: 10.5pt; font-weight: 700; }
+.pc-grade { flex: 1; display: grid; grid-template-columns: repeat(10, 1fr); grid-template-rows: repeat(10, 1fr); grid-auto-flow: column; gap: 1.2mm; min-height: 0; }
+.pc { border: 1pt solid #000; border-radius: 1.2mm; padding: 1mm; display: flex; flex-direction: column; align-items: center; overflow: hidden; background: #fff; min-height: 0; }
+.pc b { font-size: 10pt; line-height: 1; }
+.pc .pp { display: flex; gap: .6mm; margin: .6mm 0; } .pp i, .pc-leg .pp i { width: 1.3mm; height: 1.3mm; background: #000; border-radius: 50%; display: inline-block; }
+.pc em { font-style: normal; font-size: 11.5pt; font-weight: 900; text-align: center; line-height: 1.05; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; word-break: break-word; -webkit-text-stroke: .2pt currentColor; color: #000; width: 100%; margin-top: .3mm; }
+.pc.res { border-color: #1a4fa0; } .pc.res em { color: #0b3a8c; } .pc.res b { color: #1a4fa0; }
+.pc.cat { border-color: #cc0000; } .pc.cat em { color: #b80000; } .pc.cat b { color: #cc0000; }
+.pc.blq, .pc.vaz { background: #ddd; } .pc.vaz b { color: #999; }
+.pc-leg { display: flex; gap: 6mm; font-size: 8.5pt; margin-top: 1.5mm; align-items: center; } .pc-leg .pp { display: inline-flex; gap: .6mm; margin-right: 1mm; }
+.pc-leg .rr { color: #1a4fa0; } .pc-leg .cc { color: #cc0000; }
+`;
+
 export function viewBaileEquipe(ctx, id) {
   const raiz = ctx.principal;
   const s = ctx.sessao;
@@ -395,18 +418,16 @@ export function viewBaileEquipe(ctx, id) {
     }
     const titulo = `${dataLonga(baile.data)}${baile.turno !== "unico" ? " — " + TURNOS[baile.turno] : ""}`;
     document.getElementById("folha-impressao")?.remove();
-    const folha = document.createElement("div");
-    folha.id = "folha-impressao";
-    folha.innerHTML = `<div class="pc-topo"><div><h1>Reserva de Mesas</h1><p>${esc(titulo)}${baile.banda ? " · " + esc(baile.banda) : ""}</p></div>
+    const miolo = `<div class="pc-topo"><div><h1>Reserva de Mesas</h1><p>${esc(titulo)}${baile.banda ? " · " + esc(baile.banda) : ""}</p></div>
       ${comNomes ? `<p class="pc-res">${r.reservada + r.pendente} reservadas · ${r.cativa} cativas · ${r.livre} livres</p>` : `<p class="pc-res">Lista em branco para anotar à mão</p>`}</div>
       <div class="pc-grade">${celulas.join("")}</div>
       <div class="pc-leg"><span><i class="pp"><i></i><i></i></i> 2 pessoas</span><span><i class="pp"><i></i><i></i><i></i><i></i></i> 4 pessoas</span>${comNomes ? `<span class="rr">Azul: reservada</span><span class="cc">Vermelho: cativa</span>` : ""}<span>Cinza: indisponível</span></div>`;
-    document.body.appendChild(folha);
-    document.body.classList.add("imprimindo");
-    const limpar = () => { document.body.classList.remove("imprimindo"); folha.remove(); window.removeEventListener("afterprint", limpar); };
-    window.addEventListener("afterprint", limpar);
-    // No iPhone/iPad a prévia é montada depois do print() voltar: não limpar por tempo, só no afterprint / próxima impressão / saída da tela.
-    setTimeout(() => window.print(), 60);
+    // Página própria (nova aba): o iPhone imprime ela inteira, sem depender do CSS do app.
+    const w = window.open("", "_blank");
+    if (!w) { aviso("O navegador bloqueou a janela de impressão. Permita pop-ups para este site e tente de novo.", "erro"); return; }
+    w.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=1100"><title>Reserva de Mesas</title><style>${CSS_FOLHA}</style></head><body><div class="barra"><button onclick="window.print()">🖨️ Imprimir</button><span>No iPhone: toque em Imprimir e, em Orientação, escolha horizontal.</span></div><div id="folha-impressao">${miolo}</div></body></html>`);
+    w.document.close();
+    setTimeout(() => { try { w.focus(); w.print(); } catch (_) {} }, 400);
   }
   acoes.imprimir = () => imprimirFolha(true);
   acoes["imprimir-vazio"] = () => imprimirFolha(false);
