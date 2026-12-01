@@ -159,6 +159,9 @@ export function viewBaileEquipe(ctx, id) {
       <a class="voltar" href="#/equipe">${icone("seta").replace("<svg", '<svg width="16" height="16"')} Bailes</a>
       <div class="titulo-pagina"><h1>${esc(tituloBaile(b))}</h1>
         <p>${esc(dataLonga(b.data))}${horarioBaile(b) ? " · " + esc(horarioBaile(b)) : ""}${b.turno !== "unico" ? " · " + esc(TURNOS[b.turno]) : ""}</p></div>
+      ${b.reservavel ? `<div class="linha quebra" style="margin-bottom:10px">
+        <button class="btn btn-prim btn-peq" data-acao="imprimir">Imprimir</button>
+        <button class="btn btn-sec btn-peq" data-acao="imprimir-vazio">Imprimir vazio</button></div>` : ""}
       ${adm ? `<div class="linha quebra" style="margin-bottom:14px">
         <a class="btn btn-sec btn-peq" href="#/equipe/baile/${id}/editar">Editar baile</a>
         ${b.reservavel ? `<button class="btn btn-sec btn-peq" data-acao="aplicar-cativos">Aplicar cativos do modelo</button>` : ""}</div>` : ""}
@@ -372,6 +375,39 @@ export function viewBaileEquipe(ctx, id) {
   };
 
   acoes.mesa = (el) => abrirMesa(el.dataset.mesa);
+  // ---------- impressão (A4 deitado, 10 mesas por coluna, igual ao site antigo) ----------
+  function imprimirFolha(comNomes) {
+    if (!ocup) { aviso("Este baile ainda não tem mapa de mesas.", "erro"); return; }
+    const existe = new Set(TODAS);
+    const r = resumoOcupacao(ocup);
+    const celulas = [];
+    for (let i = 1; i <= 100; i++) {
+      const n = String(i).padStart(2, "0");
+      if (!existe.has(n)) { celulas.push(`<div class="pc vaz"><b>${n}</b></div>`); continue; }
+      const st = ocup[n] || "livre";
+      const res = reservas[n];
+      const pontos = "<i></i>".repeat(lugaresDe(n) >= 4 ? 4 : 2);
+      const bloq = st === "bloqueada" ? " blq" : "";
+      const nome = comNomes && res ? esc(res.nome) : "";
+      const cls = comNomes ? (st === "cativa" ? " cat" : st === "reservada" || st === "pendente" ? " res" : "") : "";
+      celulas.push(`<div class="pc${bloq}${cls}"><b>${n}</b><span class="pp">${pontos}</span><em>${nome}</em></div>`);
+    }
+    const titulo = `${dataLonga(baile.data)}${baile.turno !== "unico" ? " — " + TURNOS[baile.turno] : ""}`;
+    const folha = document.createElement("div");
+    folha.id = "folha-impressao";
+    folha.innerHTML = `<div class="pc-topo"><div><h1>Reserva de Mesas</h1><p>${esc(titulo)}${baile.banda ? " · " + esc(baile.banda) : ""}</p></div>
+      ${comNomes ? `<p class="pc-res">${r.reservada + r.pendente} reservadas · ${r.cativa} cativas · ${r.livre} livres</p>` : `<p class="pc-res">Lista em branco para anotar à mão</p>`}</div>
+      <div class="pc-grade">${celulas.join("")}</div>
+      <div class="pc-leg"><span><i class="pp"><i></i><i></i></i> 2 pessoas</span><span><i class="pp"><i></i><i></i><i></i><i></i></i> 4 pessoas</span>${comNomes ? `<span class="rr">Azul: reservada</span><span class="cc">Vermelho: cativa</span>` : ""}<span>Cinza: indisponível</span></div>`;
+    document.body.appendChild(folha);
+    document.body.classList.add("imprimindo");
+    const limpar = () => { document.body.classList.remove("imprimindo"); folha.remove(); window.removeEventListener("afterprint", limpar); };
+    window.addEventListener("afterprint", limpar);
+    setTimeout(() => { window.print(); setTimeout(() => { if (document.getElementById("folha-impressao")) limpar(); }, 1500); }, 60);
+  }
+  acoes.imprimir = () => imprimirFolha(true);
+  acoes["imprimir-vazio"] = () => imprimirFolha(false);
+
   acoes.aba = (el) => {
     aba = el.dataset.aba;
     raiz.querySelectorAll("#abas .aba").forEach((b) => b.classList.toggle("ativa", b === el));
