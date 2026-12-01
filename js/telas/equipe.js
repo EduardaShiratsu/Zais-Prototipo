@@ -394,6 +394,7 @@ export function viewBaileEquipe(ctx, id) {
       celulas.push(`<div class="pc${bloq}${cls}"><b>${n}</b><span class="pp">${pontos}</span><em>${nome}</em></div>`);
     }
     const titulo = `${dataLonga(baile.data)}${baile.turno !== "unico" ? " — " + TURNOS[baile.turno] : ""}`;
+    document.getElementById("folha-impressao")?.remove();
     const folha = document.createElement("div");
     folha.id = "folha-impressao";
     folha.innerHTML = `<div class="pc-topo"><div><h1>Reserva de Mesas</h1><p>${esc(titulo)}${baile.banda ? " · " + esc(baile.banda) : ""}</p></div>
@@ -404,7 +405,8 @@ export function viewBaileEquipe(ctx, id) {
     document.body.classList.add("imprimindo");
     const limpar = () => { document.body.classList.remove("imprimindo"); folha.remove(); window.removeEventListener("afterprint", limpar); };
     window.addEventListener("afterprint", limpar);
-    setTimeout(() => { window.print(); setTimeout(() => { if (document.getElementById("folha-impressao")) limpar(); }, 1500); }, 60);
+    // No iPhone/iPad a prévia é montada depois do print() voltar: não limpar por tempo, só no afterprint / próxima impressão / saída da tela.
+    setTimeout(() => window.print(), 60);
   }
   acoes.imprimir = () => imprimirFolha(true);
   acoes["imprimir-vazio"] = () => imprimirFolha(false);
@@ -445,7 +447,7 @@ export function viewBaileEquipe(ctx, id) {
     reservas = r || {}; atualizar();
   }));
   desfazer.push(ctx.api.ouvirHistorico(id, (h) => { historico = h || []; atualizar(); }));
-  return () => { desfazer.forEach((f) => f()); fecharFolha(); };
+  return () => { desfazer.forEach((f) => f()); fecharFolha(); document.getElementById("folha-impressao")?.remove(); document.body.classList.remove("imprimindo"); };
 }
 
 // =====================================================================
