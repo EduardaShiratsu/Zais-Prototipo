@@ -198,31 +198,31 @@ export function viewBaileEquipe(ctx, id) {
     if (folha) folha.sincronizar();
   }
 
+  // Lista em grade, como no site antigo: todas as mesas de uma vez, cada uma num quadradinho.
   function desenharLista() {
     const box = q(raiz, "#aba-lista");
     const foco = document.activeElement && document.activeElement.id === "busca-mesas";
-    const chips = [["todas", "Com reserva"], ["reservada", "Reservadas"], ["pendente", "Aguardando"], ["cativa", "Cativas"], ["livre", "Livres"]]
+    const chips = [["todas", "Todas"], ["reservada", "Reservadas"], ["pendente", "Aguardando"], ["cativa", "Cativas"], ["livre", "Livres"]]
       .map(([v, r]) => `<button class="chip${filtro === v ? " ativo" : ""}" data-acao="filtro" data-f="${v}">${r}</button>`).join("");
     const termo = busca.trim().toLowerCase();
-    const linhas = TODAS.filter((n) => {
-      const st = ocup[n] || "livre";
-      if (filtro === "todas" && !["reservada", "pendente", "cativa"].includes(st)) return false;
-      if (filtro !== "todas" && st !== filtro) return false;
-      if (!termo) return true;
-      const r = reservas[n] || {};
-      return `${n} ${r.nome || ""} ${r.telefone || ""} ${r.obs || ""}`.toLowerCase().includes(termo);
-    }).map((n) => {
+    const existe = new Set(TODAS);
+    const celulas = [];
+    for (let i = 1; i <= 100; i++) {
+      const n = String(i).padStart(2, "0");
+      if (!existe.has(n)) { celulas.push(`<div class="cel vazia" aria-hidden="true"><b>${n}</b></div>`); continue; }
       const st = ocup[n] || "livre";
       const r = reservas[n];
-      const sub = [`${lugaresDe(n)} lugares`, r && r.telefone, r && r.obs].filter(Boolean).join(" · ");
-      return `<button class="linha-res" data-acao="mesa" data-mesa="${n}"><span class="n">${n}</span>
-        <span class="t"><b>${esc(r ? r.nome : "Livre")}</b><small>${esc(sub)}</small></span>
-        <span class="pill ${st}">${esc(ROTULO_STATUS[st])}</span></button>`;
-    }).join("");
+      const texto = `${n} ${r ? `${r.nome} ${r.telefone || ""} ${r.obs || ""}` : ""}`.toLowerCase();
+      const ok = (filtro === "todas" || st === filtro) && (!termo || texto.includes(termo));
+      const pontos = "<i></i>".repeat(lugaresDe(n) >= 4 ? 4 : 2);
+      celulas.push(`<button class="cel ${st}${ok ? "" : " apagada"}" data-acao="mesa" data-mesa="${n}" aria-label="Mesa ${n}, ${esc(ROTULO_STATUS[st])}${r ? ", " + esc(r.nome) : ""}">
+        <b>${n}</b><span class="pts">${pontos}</span><em>${r ? esc(r.nome) : ""}</em></button>`);
+    }
     box.innerHTML =
       `<div class="busca">${icone("busca")}<input id="busca-mesas" type="search" placeholder="Buscar por nome, telefone ou mesa" value="${esc(busca)}" data-input="busca" autocomplete="off"></div>` +
       `<div style="height:10px"></div><div class="chips">${chips}</div>` +
-      `<div class="pilha" style="gap:8px">${linhas || vazio("Nenhuma mesa encontrada")}</div>`;
+      `<div class="grade-mesas">${celulas.join("")}</div>` +
+      `<div class="legenda-grade"><span><i class="lg livre"></i>Livre</span><span><i class="lg reservada"></i>Reservada</span><span><i class="lg pendente"></i>Aguardando</span><span><i class="lg cativa"></i>Cativa</span><span><i class="lg bloqueada"></i>Indisponível</span><span class="pts"><i></i><i></i> 2 pessoas</span><span class="pts"><i></i><i></i><i></i><i></i> 4 pessoas</span></div>`;
     if (foco) { const i = q(box, "#busca-mesas"); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
   }
 
