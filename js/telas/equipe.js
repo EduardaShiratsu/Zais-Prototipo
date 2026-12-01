@@ -216,7 +216,7 @@ export function viewBaileEquipe(ctx, id) {
       const ok = (filtro === "todas" || st === filtro) && (!termo || texto.includes(termo));
       const pontos = "<i></i>".repeat(lugaresDe(n) >= 4 ? 4 : 2);
       celulas.push(`<button class="cel ${st}${ok ? "" : " apagada"}" data-acao="mesa" data-mesa="${n}" aria-label="Mesa ${n}, ${esc(ROTULO_STATUS[st])}${r ? ", " + esc(r.nome) : ""}">
-        <b>${n}</b><span class="pts">${pontos}</span><em>${r ? esc(r.nome) : ""}</em></button>`);
+        <b>${n}</b><span class="pts">${pontos}</span><em>${r ? esc(String(r.nome).trim().split(/\s+/)[0]) : ""}</em></button>`);
     }
     box.innerHTML =
       `<div class="busca">${icone("busca")}<input id="busca-mesas" type="search" placeholder="Buscar por nome, telefone ou mesa" value="${esc(busca)}" data-input="busca" autocomplete="off"></div>` +
