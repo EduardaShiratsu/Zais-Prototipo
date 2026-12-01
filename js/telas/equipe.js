@@ -1,7 +1,7 @@
 // Área da equipe: login, painel, gestão das mesas de cada baile, bailes, cativos e colaboradores.
 import { acoes, formularios, entradas, abrirFolha, fecharFolha, aviso, icone, ocupado } from "../ui.js";
 import {
-  esc, brl, dataLonga, dataHoraBR, linkWhats, telWhats, copiar, hojeISO, ehSabado, diaOperacional,
+  esc, brl, dataLonga, dataCurta, dataHoraBR, linkWhats, telWhats, copiar, hojeISO, ehSabado, diaOperacional,
 } from "../util.js";
 import { NIVEIS, TURNOS, PADROES } from "../config.js";
 import { pode, ROTULO_STATUS, mensagemConfirmacao, resumoOcupacao } from "../dominio.js";
@@ -89,6 +89,7 @@ function viewPainel(ctx) {
         <a class="btn btn-sec" href="#/equipe/importar">Importar</a>
         <a class="btn btn-sec" href="#/equipe/cativos">Cativos</a>
         <a class="btn btn-sec" href="#/equipe/usuarios">Equipe</a></div>` : ""}
+      ${adm ? `<a class="cartao areia" href="#/equipe/sincronizar" style="display:block"><b>Trazer reservas do site antigo</b><br><span class="small muted">Para quem ainda reservou no ReservaMesas antigo</span></a>` : ""}
       <section>
         <div class="titulo-secao"><h2>Bailes</h2></div>
         <div class="lista-bailes duas" id="proximos">${carregando()}</div>
@@ -822,6 +823,111 @@ export function viewImportar(ctx) {
       `<div class="aviso"><b>${novos}</b> bailes criados · <b>${pulados}</b> já existiam e foram pulados${falhas.length ? ` · <b>${falhas.length}</b> com erro:<br>${falhas.map(esc).join("<br>")}` : ""}</div>
        <p style="margin-top:12px"><a class="btn btn-prim" href="#/equipe">Ver no painel</a></p>`;
     aviso("Importação concluída.", falhas.length ? "erro" : "ok");
+  });
+  return () => {};
+}
+
+// =====================================================================
+// Trazer as reservas do site antigo (administrador). Pode ser repetido sem duplicar nada.
+// =====================================================================
+export function viewSincronizar(ctx) {
+  const raiz = ctx.principal;
+  const ator = () => ({ uid: ctx.sessao.uid, nome: ctx.sessao.nome });
+  let plano = null;
+
+  raiz.innerHTML = `
+    <a class="voltar" href="#/equipe">${icone("seta").replace("<svg", '<svg width="16" height="16"')} Voltar</a>
+    <div class="titulo-pagina"><h1>Reservas do site antigo</h1><p>Traz para o site novo as reservas futuras que foram feitas no ReservaMesas.</p></div>
+    <div class="cartao pilha">
+      <p class="small muted">Só entram bailes de hoje em diante que já estejam cadastrados aqui. Pode repetir quantas vezes quiser: o que já foi trazido é pulado. Nada é apagado no site antigo.</p>
+      <div class="erro-form" hidden></div>
+      <button class="btn btn-sec btn-bloco" data-acao="sinc-conferir">Conferir o que será trazido</button>
+      <div id="sinc-previa"></div>
+    </div>`;
+
+  const erro = (m) => { const e = q(raiz, ".erro-form"); e.hidden = !m; e.textContent = m || ""; };
+  const uma = (registrar) => new Promise((ok) => {
+    let des = () => {}, feito = false;
+    des = registrar((v) => { if (feito) return; feito = true; setTimeout(() => des(), 0); ok(v); });
+  });
+  const norm = (t) => String(t || "").trim().toLowerCase();
+
+  acoes["sinc-conferir"] = (el) => ocupado(el, async () => {
+    erro(""); plano = null;
+    q(raiz, "#sinc-previa").innerHTML = carregando("Lendo o site antigo…");
+    let dados;
+    try {
+      const r = await fetch(`${URL_BANCO_ANTIGO}/reservas.json`);
+      if (!r.ok) throw new Error(r.status);
+      dados = (await r.json()) || {};
+    } catch { q(raiz, "#sinc-previa").innerHTML = ""; erro("Não consegui ler o site antigo agora. Confira a internet e tente de novo."); return; }
+
+    const hoje = diaOperacional();
+    const itens = [], semBaile = [];
+    let jaTem = 0;
+    const conflitos = [];
+    const cativosModelo = {};
+    for (const t of ["tarde", "noite"]) cativosModelo[t] = await ctx.api.lerCativos(t);
+
+    for (const [data, turnos] of Object.entries(dados)) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(data) || data < hoje || !turnos || typeof turnos !== "object") continue;
+      for (const [turno, mesas] of Object.entries(turnos)) {
+        if (!["tarde", "noite"].includes(turno) || !mesas || typeof mesas !== "object") continue;
+        const id = `${data}_${turno}`;
+        const baile = await uma((cb) => ctx.api.ouvirBaile(id, cb));
+        if (!baile || !baile.reservavel) { if (Object.values(mesas).some((m) => m && m.name && m.name !== "__livre__")) semBaile.push(`${dataCurta(data)} ${TURNOS[turno] || turno}`); continue; }
+        const ocup = await uma((cb) => ctx.api.ouvirOcupacao(id, cb)) || {};
+        const reservas = await uma((cb) => ctx.api.ouvirReservas(id, cb)) || {};
+        for (const [mesa, v] of Object.entries(mesas)) {
+          if (!v || typeof v !== "object" || !TODAS.includes(mesa)) continue;
+          const nome = String(v.name || "").trim();
+          const st = ocup[mesa] || "livre";
+          const cativoNome = (cativosModelo[turno][mesa] || {}).nome;
+          if (nome === "__livre__") {
+            if (st === "cativa") itens.push({ id, data, turno, mesa, tipo: "tirar-cativo", nome: (reservas[mesa] || {}).nome || cativoNome });
+            continue;
+          }
+          if (!nome) continue;
+          if (cativoNome && norm(cativoNome) === norm(nome)) continue;
+          if (reservas[mesa] && norm(reservas[mesa].nome) === norm(nome)) { jaTem++; continue; }
+          if (st === "livre") itens.push({ id, data, turno, mesa, tipo: "nova", nome, obs: v.obs || "" });
+          else if (st === "cativa") itens.push({ id, data, turno, mesa, tipo: "trocar-cativo", nome, obs: v.obs || "", antes: (reservas[mesa] || {}).nome });
+          else conflitos.push(`${dataCurta(data)} ${TURNOS[turno]} · mesa ${mesa}: no site antigo “${nome}”, aqui ${st === "bloqueada" ? "está bloqueada" : "“" + ((reservas[mesa] || {}).nome || "outra pessoa") + "”"}`);
+        }
+      }
+    }
+    itens.sort((a, b) => (a.data + a.turno + a.mesa).localeCompare(b.data + b.turno + b.mesa));
+    plano = itens;
+    const novas = itens.filter((i) => i.tipo === "nova").length;
+    const trocas = itens.filter((i) => i.tipo === "trocar-cativo").length;
+    const tiradas = itens.filter((i) => i.tipo === "tirar-cativo").length;
+    const rot = { nova: "Reserva nova", "trocar-cativo": "Troca o cativo", "tirar-cativo": "Cativo ausente" };
+    q(raiz, "#sinc-previa").innerHTML = `
+      <div class="aviso"><b>${novas}</b> reservas novas · <b>${trocas}</b> trocas de cativo · <b>${tiradas}</b> cativos que não vêm · ${jaTem} já estavam aqui</div>
+      ${conflitos.length ? `<div class="aviso" style="margin-top:8px"><b>Conferir à mão (${conflitos.length}):</b> a mesa já tem outra pessoa aqui, então não foi mexida.<br>${conflitos.map(esc).join("<br>")}</div>` : ""}
+      ${semBaile.length ? `<p class="small muted" style="margin-top:8px">Sem baile cadastrado aqui (não entram): ${esc([...new Set(semBaile)].join(", "))}</p>` : ""}
+      ${itens.length ? `<div class="pilha" style="gap:6px;margin-top:10px;max-height:340px;overflow:auto">${itens.map((i) =>
+        `<div class="linha-res" style="cursor:default"><span class="n" style="width:auto;padding:0 8px">${esc(dataCurta(i.data))}</span><span class="t"><b>Mesa ${i.mesa} · ${esc(i.nome || "")}</b><small>${esc(TURNOS[i.turno])} · ${rot[i.tipo]}${i.antes ? " (era " + esc(i.antes) + ")" : ""}</small></span></div>`).join("")}</div>
+        <button class="btn btn-prim btn-bloco" style="margin-top:12px" data-acao="sinc-importar">Trazer ${itens.length} alterações</button>`
+        : `<p class="small" style="margin-top:10px"><b>Está tudo em dia.</b> Não há nada novo para trazer.</p>`}`;
+  });
+
+  acoes["sinc-importar"] = (el) => ocupado(el, async () => {
+    let ok = 0; const falhas = [];
+    for (const i of plano || []) {
+      try {
+        if (i.tipo === "tirar-cativo") await ctx.api.cancelarReserva(i.id, i.mesa, ator());
+        else {
+          if (i.tipo === "trocar-cativo") await ctx.api.cancelarReserva(i.id, i.mesa, ator());
+          await ctx.api.reservar(i.id, i.mesa, { nome: i.nome, telefone: "", obs: i.obs, pendente: false }, ator());
+        }
+        ok++;
+      } catch (e) { falhas.push(`${dataCurta(i.data)} mesa ${i.mesa}: ${e.message}`); }
+    }
+    q(raiz, "#sinc-previa").innerHTML = `<div class="aviso"><b>${ok}</b> alterações trazidas${falhas.length ? ` · <b>${falhas.length}</b> com erro:<br>${falhas.map(esc).join("<br>")}` : ""}</div>
+      <p style="margin-top:12px"><a class="btn btn-prim" href="#/equipe">Ver no painel</a></p>`;
+    plano = null;
+    aviso("Reservas trazidas do site antigo.", falhas.length ? "erro" : "ok");
   });
   return () => {};
 }
