@@ -481,8 +481,8 @@ export function viewBaileForm(ctx, id) {
         <div class="form-grid dois">
           <div class="campo"><label for="b-m2">Mesa de 2 lugares (R$)</label><input id="b-m2" name="mesa2" type="number" min="0" step="0.5" inputmode="decimal" value="${esc(n(base.mesa2))}"></div>
           <div class="campo"><label for="b-m4">Mesa de 4 lugares (R$)</label><input id="b-m4" name="mesa4" type="number" min="0" step="0.5" inputmode="decimal" value="${esc(n(base.mesa4))}"></div></div>
-        <label class="marcar"><input type="checkbox" name="reservavel" ${base.reservavel ? "checked" : ""} ${editando ? "disabled" : ""}> Aceita reserva de mesa (bailes de sábado da casa)</label>
-        ${editando ? "" : `<p class="tiny muted">Ao criar com reserva de mesa, as mesas já nascem com os cativos do modelo (tela “Cativos”).</p>`}
+        <label class="marcar"><input type="checkbox" name="reservavel" ${base.reservavel ? "checked" : ""} ${editando && base.reservavel ? "disabled" : ""}> Aceita reserva de mesa (bailes de sábado da casa)</label>
+        <p class="tiny muted">${editando ? (base.reservavel ? "Reservas de mesa já habilitadas neste baile." : "Marque e salve para habilitar as reservas agora: as mesas nascem com os cativos do modelo.") : "Ao criar com reserva de mesa, as mesas já nascem com os cativos do modelo (tela “Cativos”)."}</p>
         <div class="campo"><label for="b-obs">Descrição do baile (aparece para o público, opcional)</label><textarea id="b-obs" name="obs">${esc(base.obs || "")}</textarea></div>
         <div class="erro-form" hidden></div>
         <button class="btn btn-prim btn-bloco" type="submit">${editando ? "Salvar alterações" : "Criar baile"}</button>
@@ -516,8 +516,10 @@ export function viewBaileForm(ctx, id) {
       await ocupado(botao, async () => {
         if (editando) {
           await ctx.api.atualizarBaile(id, dados);
-          aviso("Baile atualizado.", "ok");
-          ctx.navegar("#/equipe");
+          const liga = form.reservavel.checked && !form.reservavel.disabled;
+          if (liga) await ctx.api.habilitarReservas(id, ator());
+          aviso(liga ? "Baile atualizado. Reservas de mesa habilitadas." : "Baile atualizado.", "ok");
+          ctx.navegar(liga ? `#/equipe/baile/${id}` : "#/equipe");
         } else {
           const novo = await ctx.api.criarBaile(dados, ator());
           aviso("Baile criado.", "ok");

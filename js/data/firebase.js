@@ -149,6 +149,21 @@ export function criarFirebase() {
       await batch.commit();
       return id;
     },
+    async habilitarReservas(id, ator) {
+      const b = await getDoc(refBaile(id));
+      if (!b.exists()) falha("Baile não encontrado.");
+      const dados = b.data();
+      if (dados.turno === "unico") falha("Só bailes de sábado (tarde ou noite) aceitam reserva de mesa.");
+      if (dados.reservavel && (await getDoc(refOcup(id))).exists()) return;
+      const cativos = await api.lerCativos(dados.turno);
+      const batch = writeBatch(db);
+      batch.set(refOcup(id), ocupacaoInicial(cativos));
+      for (const [m, r] of Object.entries(reservasDosCativos(cativos, ator))) {
+        batch.set(refReserva(id, m), { ...r, quando: serverTimestamp() });
+      }
+      batch.update(refBaile(id), { reservavel: true, cativosAplicados: true });
+      await batch.commit();
+    },
     async atualizarBaile(id, d) {
       const campos = {};
       for (const k of ["banda", "estilo", "abre", "fecha", "obs"]) if (k in d) campos[k] = String(d[k] ?? "").trim();
@@ -335,7 +350,7 @@ export function criarFirebase() {
 
   // Traduz os erros do Firebase para mensagens em português.
   const comTraducao = ["entrar", "sair", "criarBaile", "atualizarBaile", "reservar", "editarReserva", "confirmarPagamento",
-    "cancelarReserva", "definirBloqueio", "aplicarCativos", "lerCativos", "salvarCativos", "criarColaborador",
+    "cancelarReserva", "definirBloqueio", "aplicarCativos", "habilitarReservas", "lerCativos", "salvarCativos", "criarColaborador",
     "atualizarColaborador", "buscarBailesAnteriores"];
   for (const nome of comTraducao) {
     const original = api[nome].bind(api);

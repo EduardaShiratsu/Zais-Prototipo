@@ -152,6 +152,18 @@ export function criarDemo() {
     async criarBaile(d, ator) {
       return inserirBaile(d, ator);
     },
+    async habilitarReservas(id, ator) {
+      const b = S.bailes[id] || falha("Baile não encontrado.");
+      if (b.turno === "unico") falha("Só bailes de sábado (tarde ou noite) aceitam reserva de mesa.");
+      if (b.reservavel && S.ocup[id]) return;
+      const cat = S.cativos[b.turno] || {};
+      S.ocup[id] = ocupacaoInicial(cat);
+      S.reservas[id] = reservasDosCativos(cat, ator);
+      S.hist[id] = S.hist[id] || [];
+      b.reservavel = true;
+      b.cativosAplicados = true;
+      emitir("bailes");
+    },
     async atualizarBaile(id, d) {
       const b = S.bailes[id] || falha("Baile não encontrado.");
       for (const k of ["banda", "estilo", "abre", "fecha", "ingresso", "promo", "mesa2", "mesa4", "obs"]) {
