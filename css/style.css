@@ -429,12 +429,14 @@ h1, h2, h3 { line-height: 1.15; }
 /* Lista em grade igual no celular e no computador: 10 mesas por coluna (01-10, 11-20...) */
 .grade-mesas { grid-template-columns: repeat(10, minmax(0, 1fr)); grid-template-rows: repeat(10, auto); grid-auto-flow: column; gap: 4px; }
 @media (max-width: 899px) {
-  .cel, .cel.vazia { min-height: 62px; padding: 5px 1px 3px; border-radius: 8px; gap: 1px; border-width: 1.2px; }
-  .cel b { font-size: 12.5px; letter-spacing: -.02em; }
-  .pts i { width: 3px; height: 3px; }
-  .cel em { font-size: 8.5px; line-height: 1.1; font-weight: 700; -webkit-line-clamp: 3; letter-spacing: -.02em; }
-  .page-lista, #aba-lista { margin-left: -6px; margin-right: -6px; }
-  #aba-lista .busca, #aba-lista .chips, #aba-lista .legenda-grade { margin-left: 6px; margin-right: 6px; }
+  .grade-mesas { gap: 3px; }
+  .cel, .cel.vazia { min-height: 46px; padding: 3px 1px 2px; border-radius: 7px; gap: 0; border-width: 1.2px; justify-content: flex-start; }
+  .cel b { font-size: 12px; letter-spacing: -.02em; }
+  .pts { margin-top: 0; gap: 1.5px; }
+  .pts i { width: 2.5px; height: 2.5px; }
+  .cel em { font-size: 9.5px; line-height: 1.04; font-weight: 800; -webkit-line-clamp: 2; letter-spacing: -.03em; margin-top: 1px; }
+  .page-lista, #aba-lista { margin-left: -10px; margin-right: -10px; }
+  #aba-lista .busca, #aba-lista .chips, #aba-lista .legenda-grade { margin-left: 10px; margin-right: 10px; }
 }
 
 /* ---------- Impressão da folha de mesas (A4 deitado) ---------- */
