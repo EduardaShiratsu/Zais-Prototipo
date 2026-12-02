@@ -1,10 +1,10 @@
 // Pedaços de tela reaproveitados (cartões de baile, horários, endereço, contato).
 import { ZAIS, HORARIOS, TURNOS } from "../config.js";
-import { esc, brl, diaDoMes, siglaDia, diaSemana, hojeISO, linkWhats } from "../util.js";
+import { nomeAtracao, esc, brl, diaDoMes, siglaDia, diaSemana, hojeISO, linkWhats } from "../util.js";
 import { ZONAS } from "../layout.js";
 
 export function tituloBaile(b) {
-  return b.banda || { tarde: "Tarde dançante", noite: "Baile da noite", unico: "Baile" }[b.turno] || "Baile";
+  return nomeAtracao(b.banda, b.data) || { tarde: "Tarde dançante", noite: "Baile da noite", unico: "Baile" }[b.turno] || "Baile";
 }
 
 export function horarioBaile(b) {

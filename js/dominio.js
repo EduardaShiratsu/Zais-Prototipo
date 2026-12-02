@@ -1,4 +1,5 @@
 // Regras do negócio que não dependem de onde os dados ficam (Firebase ou demo).
+import { nomeAtracao } from "./util.js";
 import { TODAS, BLOQUEADAS_PADRAO } from "./layout.js";
 
 // Status possíveis de uma mesa em um baile:
@@ -73,7 +74,7 @@ export function resumoOcupacao(mesas = {}) {
 
 // Mensagem de confirmação para mandar ao cliente pelo WhatsApp.
 export function mensagemConfirmacao({ mesa, nome, baile, dataLonga, horario }) {
-  const banda = baile?.banda ? `\n🎶 Atração: ${baile.banda}` : "";
+  const banda = baile?.banda ? `\n🎶 Atração: ${nomeAtracao(baile.banda, baile.data)}` : "";
   return (
     `Sua reserva está confirmada! ✨\n\n` +
     `📋 Mesa: ${mesa}\n👤 Nome: ${nome}\n📅 Data: ${dataLonga}\n🕒 Horário: ${horario}${banda}\n\n` +

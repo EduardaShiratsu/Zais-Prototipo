@@ -132,3 +132,11 @@ export function ordenarBailes(lista) {
 export function porNumero(a, b) {
   return Number(a) - Number(b);
 }
+
+// Promoter ligado ao evento: aos domingos, "Alexandre" (e "Alexandre e Denise") é o promoter da Gafieira Paulista.
+export function nomeAtracao(banda, dataISO) {
+  const b = String(banda || "").trim();
+  if (!b || /gafieira/i.test(b)) return b;
+  if (/^alexandre\b/i.test(b) && dataISO && diaSemana(dataISO) === 0) return `Gafieira Paulista com ${b}`;
+  return b;
+}

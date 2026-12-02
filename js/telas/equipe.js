@@ -1,7 +1,7 @@
 // Área da equipe: login, painel, gestão das mesas de cada baile, bailes, cativos e colaboradores.
 import { acoes, formularios, entradas, abrirFolha, fecharFolha, aviso, icone, ocupado } from "../ui.js";
 import {
-  esc, brl, dataLonga, dataCurta, dataHoraBR, linkWhats, telWhats, copiar, hojeISO, ehSabado, diaOperacional,
+  nomeAtracao, esc, brl, dataLonga, dataCurta, dataHoraBR, linkWhats, telWhats, copiar, hojeISO, ehSabado, diaOperacional,
 } from "../util.js";
 import { NIVEIS, TURNOS, PADROES } from "../config.js";
 import { pode, ROTULO_STATUS, mensagemConfirmacao, resumoOcupacao } from "../dominio.js";
@@ -418,7 +418,7 @@ export function viewBaileEquipe(ctx, id) {
     }
     const titulo = `${dataLonga(baile.data)}${baile.turno !== "unico" ? " — " + TURNOS[baile.turno] : ""}`;
     document.getElementById("folha-impressao")?.remove();
-    const miolo = `<div class="pc-topo"><div><h1>Reserva de Mesas</h1><p>${esc(titulo)}${baile.banda ? " · " + esc(baile.banda) : ""}</p></div>
+    const miolo = `<div class="pc-topo"><div><h1>Reserva de Mesas</h1><p>${esc(titulo)}${baile.banda ? " · " + esc(nomeAtracao(baile.banda, baile.data)) : ""}</p></div>
       ${comNomes ? `<p class="pc-res">${r.reservada + r.pendente} reservadas · ${r.cativa} cativas · ${r.livre} livres</p>` : `<p class="pc-res">Lista em branco para anotar à mão</p>`}</div>
       <div class="pc-grade">${celulas.join("")}</div>
       <div class="pc-leg"><span><i class="pp"><i></i><i></i></i> 2 pessoas</span><span><i class="pp"><i></i><i></i><i></i><i></i></i> 4 pessoas</span>${comNomes ? `<span class="rr">Azul: reservada</span><span class="cc">Vermelho: cativa</span>` : ""}<span>Cinza: indisponível</span></div>`;
@@ -833,7 +833,7 @@ export function viewImportar(ctx) {
       `<p class="small muted" style="margin:6px 0">${dados.length} bailes encontrados. Confira e clique em importar.</p>` +
       `<div class="pilha" style="gap:6px">${dados.map((d) =>
         `<div class="linha-res" style="cursor:default"><span class="n" style="width:auto;padding:0 8px">${esc(d.data.slice(8))}/${esc(d.data.slice(5, 7))}</span>
-        <span class="t"><b>${esc(d.banda || "(sem atração)")}</b><small>${esc(TURNOS[d.turno] || "")} · ${esc(d.abre || "?")} às ${esc(d.fecha || "?")}${d.reservavel ? " · com reserva de mesa" : ""}${d.obs ? " · " + esc(String(d.obs).slice(0, 60)) + (String(d.obs).length > 60 ? "…" : "") : ""}</small></span></div>`).join("")}</div>
+        <span class="t"><b>${esc(nomeAtracao(d.banda, d.data) || "(sem atração)")}</b><small>${esc(TURNOS[d.turno] || "")} · ${esc(d.abre || "?")} às ${esc(d.fecha || "?")}${d.reservavel ? " · com reserva de mesa" : ""}${d.obs ? " · " + esc(String(d.obs).slice(0, 60)) + (String(d.obs).length > 60 ? "…" : "") : ""}</small></span></div>`).join("")}</div>
       <div style="height:12px"></div><button class="btn btn-prim btn-bloco" data-acao="imp-importar">Importar ${dados.length} bailes</button>`;
   };
 

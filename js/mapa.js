@@ -69,8 +69,8 @@ export function criarMapa(host, { publico = false, aoClicar } = {}) {
     wrap.scrollTop = cy * depois - wrap.clientHeight / 2;
   }
 
-  // No celular, começa ampliado para as mesas ficarem grandes o bastante para o toque.
-  zoom = wrap.clientWidth < 640 ? 2 : 1;
+  // Público: abre com o salão inteiro visível. Equipe no celular: começa ampliada para o toque.
+  zoom = !publico && wrap.clientWidth < 640 ? 2 : 1;
   svg.style.width = Math.round(wrap.clientWidth * zoom) + "px";
 
   svg.addEventListener("click", (e) => {
