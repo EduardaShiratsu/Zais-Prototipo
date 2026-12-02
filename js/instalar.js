@@ -20,9 +20,7 @@ function remover() { document.getElementById("faixa-instalar")?.remove(); }
 
 function conteudo() {
   if (noInsta) {
-    const passo = ios
-      ? "Toque nos <b>três pontinhos ( ••• )</b> no canto e escolha <b>“Abrir no Safari”</b>. Lá aparece como instalar."
-      : "Toque nos <b>três pontinhos ( ⋮ )</b> no canto e escolha <b>“Abrir no Chrome”</b>. Lá aparece como instalar.";
+    const passo = "Toque nos <b>três pontinhos ( ••• )</b> no canto de cima e escolha <b>“Abrir no navegador externo”</b>. Lá aparece como instalar.";
     return { titulo: "Abra no navegador para instalar", texto: passo, botao: "" };
   }
   if (pedido) return { titulo: "Instale o app da Zais", texto: "Programação e mesas na tela inicial do seu celular, com um toque.", botao: `<button class="btn btn-prim btn-peq" data-acao="instalar-app">Instalar</button>` };
