@@ -806,7 +806,7 @@ export function viewImportar(ctx) {
     <div class="cartao pilha">
       <div class="campo"><label for="imp-texto">Lista de bailes</label>
         <textarea id="imp-texto" rows="9" spellcheck="false" placeholder='[ {"data":"2026-11-01","turno":"unico","banda":"Alexandre","abre":"18h","fecha":"23h","descricao":"Noite de bolero e samba"} ]'></textarea>
-        <span class="dica">Cada baile pode ter uma "descricao" (texto livre que aparece para o público). Datas que já existem são puladas (se trouxerem "descricao", só a descrição é atualizada), então não tem problema colar duas vezes.</span></div>
+        <span class="dica">Cada baile pode ter uma "descricao" (texto livre que aparece para o público). Datas que já existem são puladas (o nome da atração e a "descricao" são atualizados; o resto não muda), então não tem problema colar duas vezes.</span></div>
       <div class="erro-form" hidden></div>
       <button class="btn btn-sec btn-bloco" data-acao="imp-conferir">Conferir lista</button>
       <div id="imp-previa"></div>
@@ -844,16 +844,19 @@ export function viewImportar(ctx) {
       try { await ctx.api.criarBaile(d, ator()); novos++; }
       catch (e) {
         if (!/Já existe/.test(e.message)) { falhas.push(`${d.data}: ${e.message}`); continue; }
-        // Baile que já existe: se o JSON trouxer descrição, atualiza só a descrição.
+        // Baile que já existe: atualiza só o nome da atração e a descrição.
         const texto = String(d.descricao ?? d.obs ?? "").trim();
-        if (texto) {
-          try { await ctx.api.atualizarBaile(idBaile(d.data, d.turno), { obs: texto }); atualizados++; }
+        const campos = {};
+        if (texto) campos.obs = texto;
+        if (String(d.banda || "").trim()) campos.banda = d.banda;
+        if (texto || campos.banda) {
+          try { await ctx.api.atualizarBaile(idBaile(d.data, d.turno), campos); atualizados++; }
           catch (e2) { falhas.push(`${d.data}: ${e2.message}`); }
         } else pulados++;
       }
     }
     q(raiz, "#imp-previa").innerHTML =
-      `<div class="aviso"><b>${novos}</b> bailes criados · <b>${atualizados}</b> já existentes tiveram a descrição atualizada · <b>${pulados}</b> já existiam e foram pulados${falhas.length ? ` · <b>${falhas.length}</b> com erro:<br>${falhas.map(esc).join("<br>")}` : ""}</div>
+      `<div class="aviso"><b>${novos}</b> bailes criados · <b>${atualizados}</b> já existentes tiveram nome da atração e descrição atualizados · <b>${pulados}</b> já existiam e foram pulados${falhas.length ? ` · <b>${falhas.length}</b> com erro:<br>${falhas.map(esc).join("<br>")}` : ""}</div>
        <p style="margin-top:12px"><a class="btn btn-prim" href="#/equipe">Ver no painel</a></p>`;
     aviso("Importação concluída.", falhas.length ? "erro" : "ok");
   });
