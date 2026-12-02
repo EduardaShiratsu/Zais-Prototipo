@@ -25,9 +25,12 @@ service cloud.firestore {
         && exists(/databases/$(database)/documents/colaboradores/$(request.auth.uid))
         && perfil().data.ativo == true;
     }
-    function recepcao() { return ativo() && perfil().data.nivel >= 1; }
-    function operador() { return ativo() && perfil().data.nivel >= 2; }
-    function admin()    { return ativo() && perfil().data.nivel >= 3; }
+    // int() aceita o nível guardado como número ou como texto ("1"), que é
+    // o que acontece quando o colaborador foi criado à mão no console.
+    function nivel()    { return int(perfil().data.nivel); }
+    function recepcao() { return ativo() && nivel() >= 1; }
+    function operador() { return ativo() && nivel() >= 2; }
+    function admin()    { return ativo() && nivel() >= 3; }
 
     // ---- equipe ----
     match /colaboradores/{uid} {
