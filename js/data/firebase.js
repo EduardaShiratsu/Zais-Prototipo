@@ -20,7 +20,7 @@ const {
 } = await import(`${base}/firebase-auth.js`);
 const {
   getFirestore, doc, collection, getDoc, getDocs, setDoc, updateDoc, onSnapshot, query, where,
-  orderBy, limit, runTransaction, writeBatch, serverTimestamp,
+  orderBy, limit, runTransaction, writeBatch, serverTimestamp, deleteDoc,
 } = await import(`${base}/firebase-firestore.js`);
 
 function traduzir(e) {
@@ -163,6 +163,12 @@ export function criarFirebase() {
       }
       batch.update(refBaile(id), { reservavel: true, cativosAplicados: true });
       await batch.commit();
+    },
+    async excluirBaile(id) {
+      const b = await getDoc(refBaile(id));
+      if (!b.exists()) return;
+      if (b.data().reservavel) falha("Este baile tem mapa de mesas e reservas e não pode ser excluído. Se estiver duplicado, apague o OUTRO (o que não tem reservas).");
+      await deleteDoc(refBaile(id));
     },
     async atualizarBaile(id, d) {
       const campos = {};
@@ -350,7 +356,7 @@ export function criarFirebase() {
 
   // Traduz os erros do Firebase para mensagens em português.
   const comTraducao = ["entrar", "sair", "criarBaile", "atualizarBaile", "reservar", "editarReserva", "confirmarPagamento",
-    "cancelarReserva", "definirBloqueio", "aplicarCativos", "habilitarReservas", "lerCativos", "salvarCativos", "criarColaborador",
+    "cancelarReserva", "definirBloqueio", "aplicarCativos", "habilitarReservas", "excluirBaile", "lerCativos", "salvarCativos", "criarColaborador",
     "atualizarColaborador", "buscarBailesAnteriores"];
   for (const nome of comTraducao) {
     const original = api[nome].bind(api);

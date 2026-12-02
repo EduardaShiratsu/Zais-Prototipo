@@ -164,6 +164,13 @@ export function criarDemo() {
       b.cativosAplicados = true;
       emitir("bailes");
     },
+    async excluirBaile(id) {
+      const b = S.bailes[id];
+      if (!b) return;
+      if (b.reservavel) falha("Este baile tem mapa de mesas e reservas e não pode ser excluído. Se estiver duplicado, apague o OUTRO (o que não tem reservas).");
+      delete S.bailes[id];
+      emitir("bailes");
+    },
     async atualizarBaile(id, d) {
       const b = S.bailes[id] || falha("Baile não encontrado.");
       for (const k of ["banda", "estilo", "abre", "fecha", "ingresso", "promo", "mesa2", "mesa4", "obs"]) {

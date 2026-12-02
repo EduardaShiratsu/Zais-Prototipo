@@ -509,6 +509,7 @@ export function viewBaileForm(ctx, id) {
         <div class="campo"><label for="b-obs">Descrição do baile (aparece para o público, opcional)</label><textarea id="b-obs" name="obs">${esc(base.obs || "")}</textarea></div>
         <div class="erro-form" hidden></div>
         <button class="btn btn-prim btn-bloco" type="submit">${editando ? "Salvar alterações" : "Criar baile"}</button>
+        ${editando && !base.reservavel ? `<button class="btn btn-sec btn-bloco" type="button" data-acao="excluir-baile" style="margin-top:10px;color:#a83e28">Excluir este baile (duplicado)</button><p class="tiny muted">Só bailes sem reserva de mesa podem ser excluídos.</p>` : ""}
       </form>`;
 
     const form = q(raiz, "form");
@@ -525,6 +526,14 @@ export function viewBaileForm(ctx, id) {
       form.data.addEventListener("change", sugerirReserva);
     }
   }
+
+  acoes["excluir-baile"] = (el) => {
+    if (!confirm("Excluir este baile? Isso não pode ser desfeito.")) return;
+    ocupado(el, async () => {
+      try { await ctx.api.excluirBaile(id); aviso("Baile excluído.", "ok"); ctx.navegar("#/equipe"); }
+      catch (e) { aviso(e.message, "erro"); }
+    });
+  };
 
   formularios.baile = async (form) => {
     const botao = form.querySelector("button[type=submit]");
@@ -844,11 +853,13 @@ export function viewImportar(ctx) {
       try { await ctx.api.criarBaile(d, ator()); novos++; }
       catch (e) {
         if (!/Já existe/.test(e.message)) { falhas.push(`${d.data}: ${e.message}`); continue; }
-        // Baile que já existe: atualiza só o nome da atração e a descrição.
+        // Baile que já existe: atualiza nome da atração, horários e descrição.
         const texto = String(d.descricao ?? d.obs ?? "").trim();
         const campos = {};
         if (texto) campos.obs = texto;
         if (String(d.banda || "").trim()) campos.banda = d.banda;
+        if (String(d.abre || "").trim()) campos.abre = d.abre;
+        if (String(d.fecha || "").trim()) campos.fecha = d.fecha;
         if (texto || campos.banda) {
           try { await ctx.api.atualizarBaile(idBaile(d.data, d.turno), campos); atualizados++; }
           catch (e2) { falhas.push(`${d.data}: ${e2.message}`); }
