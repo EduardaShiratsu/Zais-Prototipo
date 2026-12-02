@@ -7,6 +7,7 @@ import { diaOperacional, dataCurta, siglaDia, esc } from "./util.js";
 import { viewInicio, viewBailes, viewBaile, viewChegar, viewSemDados } from "./telas/publico.js";
 import { viewEquipe, viewBaileEquipe, viewBaileForm, viewCativos, viewColaboradores, viewImportar, viewSincronizar } from "./telas/equipe.js";
 import { carregando } from "./telas/comum.js";
+import { ligarInstalar } from "./instalar.js";
 
 const raizApp = document.getElementById("app");
 const NAV = [
@@ -138,6 +139,7 @@ window.addEventListener("hashchange", renderizar);
     viewSemDados(ctx, "Não foi possível conectar ao sistema agora. Veja abaixo as informações da casa.");
     return;
   }
+  ligarInstalar(acoes);
   let primeira = true;
   ctx.api.observarSessao((s) => {
     const mudou = (ctx.sessao && ctx.sessao.uid) !== (s && s.uid) || (ctx.sessao && s && ctx.sessao.nivel !== s.nivel);
