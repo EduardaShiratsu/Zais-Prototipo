@@ -139,7 +139,7 @@ window.addEventListener("hashchange", renderizar);
     viewSemDados(ctx, "Não foi possível conectar ao sistema agora. Veja abaixo as informações da casa.");
     return;
   }
-  ligarInstalar(acoes);
+  ligarInstalar();
   let primeira = true;
   ctx.api.observarSessao((s) => {
     const mudou = (ctx.sessao && ctx.sessao.uid) !== (s && s.uid) || (ctx.sessao && s && ctx.sessao.nivel !== s.nivel);

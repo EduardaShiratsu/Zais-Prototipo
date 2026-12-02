@@ -23,7 +23,7 @@ function conteudo() {
     const passo = "Toque nos <b>três pontinhos ( ••• )</b> no canto de cima e escolha <b>“Abrir no navegador externo”</b>. Lá aparece como instalar.";
     return { titulo: "Abra no navegador para instalar", texto: passo, botao: "" };
   }
-  if (pedido) return { titulo: "Instale o app da Zais", texto: "Programação e mesas na tela inicial do seu celular, com um toque.", botao: `<button class="btn btn-prim btn-peq" data-acao="instalar-app">Instalar</button>` };
+  if (pedido) return { titulo: "Instale o app da Zais", texto: "Programação e mesas na tela inicial do seu celular, com um toque.", botao: `<button class="btn btn-prim btn-peq" data-instalar="app">Instalar</button>` };
   if (ios) return { titulo: "Instale o app da Zais", texto: "Toque em <b>Compartilhar</b> (o quadradinho com a seta ↑, embaixo) e depois em <b>“Adicionar à Tela de Início”</b>.", botao: "" };
   return null;
 }
@@ -37,17 +37,21 @@ export function desenhar() {
   el.id = "faixa-instalar";
   el.className = "faixa-instalar";
   el.innerHTML = `<div class="fi-texto"><b>${esc(c.titulo)}</b><span>${c.texto}</span></div>${c.botao}
-    <button class="fi-fechar" data-acao="instalar-fechar" aria-label="Fechar">×</button>`;
+    <button class="fi-fechar" data-instalar="fechar" aria-label="Fechar">×</button>`;
   document.body.appendChild(el);
 }
 
-export function ligarInstalar(acoes) {
-  acoes["instalar-app"] = async () => {
+// Ouvinte próprio: o painel limpa o registro de ações a cada tela, então não dá para usá-lo aqui.
+export function ligarInstalar() {
+  document.addEventListener("click", async (ev) => {
+    const el = ev.target.closest("[data-instalar]");
+    if (!el) return;
+    ev.preventDefault();
+    if (el.dataset.instalar === "fechar") { dispensar(); remover(); return; }
     if (!pedido) return;
     pedido.prompt();
     try { await pedido.userChoice; } catch { /* ignora */ }
     pedido = null; remover();
-  };
-  acoes["instalar-fechar"] = () => { dispensar(); remover(); };
+  });
   desenhar();
 }
