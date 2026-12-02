@@ -1,7 +1,7 @@
 // Área da equipe: login, painel, gestão das mesas de cada baile, bailes, cativos e colaboradores.
 import { acoes, formularios, entradas, abrirFolha, fecharFolha, aviso, icone, ocupado } from "../ui.js";
 import {
-  nomeAtracao, esc, brl, dataLonga, dataCurta, dataHoraBR, linkWhats, telWhats, copiar, hojeISO, ehSabado, diaOperacional,
+  nomeAtracao, idBaile, esc, brl, dataLonga, dataCurta, dataHoraBR, linkWhats, telWhats, copiar, hojeISO, ehSabado, diaOperacional,
 } from "../util.js";
 import { NIVEIS, TURNOS, PADROES } from "../config.js";
 import { pode, ROTULO_STATUS, mensagemConfirmacao, resumoOcupacao } from "../dominio.js";
@@ -806,7 +806,7 @@ export function viewImportar(ctx) {
     <div class="cartao pilha">
       <div class="campo"><label for="imp-texto">Lista de bailes</label>
         <textarea id="imp-texto" rows="9" spellcheck="false" placeholder='[ {"data":"2026-11-01","turno":"unico","banda":"Alexandre","abre":"18h","fecha":"23h","descricao":"Noite de bolero e samba"} ]'></textarea>
-        <span class="dica">Cada baile pode ter uma "descricao" (texto livre que aparece para o público). Datas que já existem são puladas, então não tem problema colar duas vezes.</span></div>
+        <span class="dica">Cada baile pode ter uma "descricao" (texto livre que aparece para o público). Datas que já existem são puladas (se trouxerem "descricao", só a descrição é atualizada), então não tem problema colar duas vezes.</span></div>
       <div class="erro-form" hidden></div>
       <button class="btn btn-sec btn-bloco" data-acao="imp-conferir">Conferir lista</button>
       <div id="imp-previa"></div>
@@ -838,14 +838,22 @@ export function viewImportar(ctx) {
   };
 
   acoes["imp-importar"] = (el) => ocupado(el, async () => {
-    let novos = 0, pulados = 0;
+    let novos = 0, pulados = 0, atualizados = 0;
     const falhas = [];
     for (const d of lista) {
       try { await ctx.api.criarBaile(d, ator()); novos++; }
-      catch (e) { if (/Já existe/.test(e.message)) pulados++; else falhas.push(`${d.data}: ${e.message}`); }
+      catch (e) {
+        if (!/Já existe/.test(e.message)) { falhas.push(`${d.data}: ${e.message}`); continue; }
+        // Baile que já existe: se o JSON trouxer descrição, atualiza só a descrição.
+        const texto = String(d.descricao ?? d.obs ?? "").trim();
+        if (texto) {
+          try { await ctx.api.atualizarBaile(idBaile(d.data, d.turno), { obs: texto }); atualizados++; }
+          catch (e2) { falhas.push(`${d.data}: ${e2.message}`); }
+        } else pulados++;
+      }
     }
     q(raiz, "#imp-previa").innerHTML =
-      `<div class="aviso"><b>${novos}</b> bailes criados · <b>${pulados}</b> já existiam e foram pulados${falhas.length ? ` · <b>${falhas.length}</b> com erro:<br>${falhas.map(esc).join("<br>")}` : ""}</div>
+      `<div class="aviso"><b>${novos}</b> bailes criados · <b>${atualizados}</b> já existentes tiveram a descrição atualizada · <b>${pulados}</b> já existiam e foram pulados${falhas.length ? ` · <b>${falhas.length}</b> com erro:<br>${falhas.map(esc).join("<br>")}` : ""}</div>
        <p style="margin-top:12px"><a class="btn btn-prim" href="#/equipe">Ver no painel</a></p>`;
     aviso("Importação concluída.", falhas.length ? "erro" : "ok");
   });
