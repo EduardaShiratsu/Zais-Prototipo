@@ -165,7 +165,7 @@ export function viewBaile(ctx, id) {
     const lista = Number(b.promo) > 0 ? `<span class="selo">Na lista ${esc(brl(b.promo))}</span>` : "";
     const preco = Number(b.ingresso) > 0 ? `${esc(brl(b.ingresso))} / pessoa` : "Consulte os valores";
     raiz.innerHTML = `
-      <a class="voltar" href="#/bailes">${icone("seta").replace("<svg", '<svg width="16" height="16"')} Programação</a>
+      <a class="voltar" href="#/bailes">${icone("seta").replace("<svg", '<svg width="16" height="16"')} Voltar à programação</a>
       <div class="destaque">
         <div class="linha entre"><span class="rotulo">${b.turno === "unico" ? "Baile" : "Baile de " + esc(TURNOS[b.turno].toLowerCase())}</span></div>
         <h2>${esc(tituloBaile(b))}</h2>
@@ -280,7 +280,7 @@ export function viewBaile(ctx, id) {
   function tentarMontar() {
     if (baile === undefined) return;
     if (baile === null) {
-      raiz.innerHTML = `<a class="voltar" href="#/bailes">Programação</a>` +
+      raiz.innerHTML = `<a class="voltar" href="#/bailes">${icone("seta")} Voltar à programação</a>` +
         vazio(erro ? "Não foi possível carregar este baile" : "Baile não encontrado", erro ? "Tente de novo em instantes." : "Ele pode ter sido removido ou o endereço está errado.");
       return;
     }

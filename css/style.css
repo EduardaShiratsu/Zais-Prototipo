@@ -123,7 +123,8 @@ h1, h2, h3 { line-height: 1.15; }
 .titulo-pagina { margin: 6px 2px 14px; }
 .titulo-pagina h1 { font-size: 27px; font-weight: 800; letter-spacing: -.01em; }
 .titulo-pagina p { color: var(--ink-2); font-size: 13.5px; margin-top: 3px; }
-.voltar { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; font-size: 13px; color: var(--ink-2); margin: 2px 0 8px; }
+.voltar { display: inline-flex; align-items: center; gap: 8px; font-weight: 800; font-size: 17px; color: var(--vinho); background: #fff; border: 2px solid var(--vinho); border-radius: 12px; min-height: 48px; padding: 0 18px 0 12px; margin: 4px 0 14px; }
+.voltar svg { width: 22px; height: 22px; }
 .voltar:hover { color: var(--terra-d); }
 
 /* ---------- destaque (próximo baile) ---------- */

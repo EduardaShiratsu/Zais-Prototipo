@@ -145,6 +145,7 @@ const CSS_FOLHA = `
 * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 body { margin: 0; font-family: Arial, Helvetica, sans-serif; color: #000; background: #fff; }
 .barra { padding: 10px; background: #eee; display: flex; gap: 12px; align-items: center; font-size: 16px; }
+.barra button.bv { background: #fff; color: #7a1f2b; border: 2px solid #7a1f2b; }
 .barra button { font-size: 20px; padding: 10px 18px; border-radius: 10px; border: 0; background: #7a1f2b; color: #fff; font-weight: 700; }
 @media print { .barra { display: none; } }
 #folha-impressao { display: flex; flex-direction: column; width: 285mm; height: 195mm; margin: 6mm auto; }
@@ -180,7 +181,7 @@ export function viewBaileEquipe(ctx, id) {
     const b = baile;
     const adm = pode(nivel, "gerenciarBailes");
     raiz.innerHTML = `
-      <a class="voltar" href="#/equipe">${icone("seta").replace("<svg", '<svg width="16" height="16"')} Bailes</a>
+      <a class="voltar" href="#/equipe">${icone("seta").replace("<svg", '<svg width="16" height="16"')} Voltar aos bailes</a>
       <div class="titulo-pagina"><h1>${esc(tituloBaile(b))}</h1>
         <p>${esc(dataLonga(b.data))}${horarioBaile(b) ? " · " + esc(horarioBaile(b)) : ""}${b.turno !== "unico" ? " · " + esc(TURNOS[b.turno]) : ""}</p></div>
       ${b.reservavel ? `<div class="linha quebra" style="margin-bottom:10px">
@@ -425,7 +426,7 @@ export function viewBaileEquipe(ctx, id) {
     // Página própria (nova aba): o iPhone imprime ela inteira, sem depender do CSS do app.
     const w = window.open("", "_blank");
     if (!w) { aviso("O navegador bloqueou a janela de impressão. Permita pop-ups para este site e tente de novo.", "erro"); return; }
-    w.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=1100"><title>Reserva de Mesas</title><style>${CSS_FOLHA}</style></head><body><div class="barra"><button onclick="window.print()">🖨️ Imprimir</button><span>No iPhone: toque em Imprimir e, em Orientação, escolha horizontal.</span></div><div id="folha-impressao">${miolo}</div></body></html>`);
+    w.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=1100"><title>Reserva de Mesas</title><style>${CSS_FOLHA}</style></head><body><div class="barra"><button class="bv" onclick="window.close();setTimeout(function(){location.href='${location.href.split("#")[0] + location.hash}'},300)">← Voltar</button><button onclick="window.print()">🖨️ Imprimir</button><span>No iPhone: toque em Imprimir e, em Orientação, escolha horizontal.</span></div><div id="folha-impressao">${miolo}</div></body></html>`);
     w.document.close();
     setTimeout(() => { try { w.focus(); w.print(); } catch (_) {} }, 400);
   }
@@ -457,7 +458,7 @@ export function viewBaileEquipe(ctx, id) {
     baile = b;
     if (b === null) {
       montado = false;
-      raiz.innerHTML = `<a class="voltar" href="#/equipe">Bailes</a>` + vazio(err ? "Não foi possível carregar este baile" : "Baile não encontrado");
+      raiz.innerHTML = `<a class="voltar" href="#/equipe">${icone("seta")} Voltar aos bailes</a>` + vazio(err ? "Não foi possível carregar este baile" : "Baile não encontrado");
       return;
     }
     if (!montado) montar();
