@@ -9,7 +9,7 @@ import { CATIVOS_ANTIGOS, URL_BANCO_ANTIGO } from "../cativos-antigos.js";
 import { criarMapa } from "../mapa.js";
 import { MESAS, TODAS, ZONAS, lugaresDe, zonaDaMesa } from "../layout.js";
 import {
-  tituloBaile, horarioBaile, precoMesa, cartaoBaile, zonasChips, legendaEquipe, ferramentasMapa, carregando, vazio,
+  tituloBaile, horarioBaile, precoMesa, cartaoBaile, listaPorMes, zonasChips, legendaEquipe, ferramentasMapa, carregando, vazio,
 } from "./comum.js";
 
 const q = (raiz, sel) => raiz.querySelector(sel);
@@ -105,7 +105,7 @@ function viewPainel(ctx) {
       try {
         const lista = await ctx.api.buscarBailesAnteriores(20);
         q(raiz, "#anteriores").innerHTML = lista.length
-          ? lista.map((b) => cartaoBaile(b, hrefDe(b))).join("")
+          ? listaPorMes(lista, hrefDe)
           : vazio("Nenhum baile anterior");
         el.hidden = true;
       } catch (e) { aviso(e.message, "erro"); }
@@ -131,7 +131,7 @@ function viewPainel(ctx) {
     if (!err && lista) completarCativos(lista);
     if (err) { box.innerHTML = vazio("Não foi possível carregar os bailes", "Confira a conexão e tente de novo."); return; }
     box.innerHTML = lista.length
-      ? lista.map((b) => cartaoBaile(b, hrefDe(b))).join("")
+      ? listaPorMes(lista, hrefDe)
       : vazio("Nenhum baile cadastrado", adm ? "Toque em “Novo baile” para criar o primeiro." : "Peça a um administrador para cadastrar os bailes.");
   });
   return () => des();

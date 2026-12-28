@@ -1,6 +1,6 @@
 // Pedaços de tela reaproveitados (cartões de baile, horários, endereço, contato).
 import { ZAIS, HORARIOS, TURNOS } from "../config.js";
-import { nomeAtracao, esc, brl, diaDoMes, siglaDia, diaSemana, hojeISO, linkWhats } from "../util.js";
+import { nomeAtracao, esc, brl, diaDoMes, siglaDia, siglaMes, mesAno, diaSemana, hojeISO, linkWhats } from "../util.js";
 import { ZONAS } from "../layout.js";
 
 export function tituloBaile(b) {
@@ -21,13 +21,27 @@ export function precoMesa(b, lugares) {
   return Number(v) > 0 ? brl(v) : "";
 }
 
+// Lista de bailes separada por mês, com título grande ("Dezembro 2026", "Janeiro 2027").
+export function listaPorMes(lista, hrefDe) {
+  const grupos = [];
+  for (const b of lista) {
+    const m = mesAno(b.data);
+    let g = grupos.find((x) => x.m === m);
+    if (!g) grupos.push((g = { m, itens: [] }));
+    g.itens.push(b);
+  }
+  return grupos
+    .map((g) => `<div class="mes-titulo">${esc(g.m)}</div><div class="lista-bailes">${g.itens.map((b) => cartaoBaile(b, hrefDe(b))).join("")}</div>`)
+    .join("");
+}
+
 export function cartaoBaile(b, href) {
   const sub = [b.estilo, horarioBaile(b)].filter(Boolean).join(" · ");
   const turno = b.turno !== "unico" ? `<span class="etiqueta cinza">${esc(TURNOS[b.turno])}</span> ` : "";
   const reserva = b.reservavel ? `<span class="etiqueta">Reserva de mesa</span>` : "";
   return (
     `<a class="baile" href="${href}">` +
-    `<span class="data-bloco"><b>${diaDoMes(b.data)}</b><span>${esc(siglaDia(b.data))}</span></span>` +
+    `<span class="data-bloco"><b>${diaDoMes(b.data)}</b><span>${esc(siglaDia(b.data))}</span><span class="mes">${esc(siglaMes(b.data))}</span></span>` +
     `<span class="info"><b>${esc(tituloBaile(b))}</b><small>${esc(sub)}</small><span>${turno}${reserva}</span></span>` +
     `<span class="preco">${esc(precoTexto(b))}</span></a>`
   );

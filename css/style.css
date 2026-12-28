@@ -470,3 +470,9 @@ h1, h2, h3 { line-height: 1.15; }
 .faixa-instalar .fi-fechar { background: none; border: 0; font-size: 26px; line-height: 1; padding: 4px 8px; color: #777; cursor: pointer; }
 @media (min-width: 900px) { .faixa-instalar { bottom: 20px; } }
 @media print { .faixa-instalar { display: none; } }
+
+/* ---------- Separação por mês ---------- */
+.data-bloco { height: 66px; }
+.data-bloco span.mes { margin-top: 2px; font-size: 10px; letter-spacing: .12em; color: #fff; opacity: .95; }
+.mes-titulo { font-size: 20px; font-weight: 800; color: var(--vinho); margin: 22px 2px 10px; padding-bottom: 6px; border-bottom: 2px solid var(--vinho); }
+.mes-titulo:first-child { margin-top: 6px; }

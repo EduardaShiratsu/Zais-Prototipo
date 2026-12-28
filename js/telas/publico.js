@@ -142,8 +142,8 @@ export function viewBailes(ctx) {
       g.itens.push(b);
     }
     box.innerHTML = grupos
-      .map((g) => `<div class="titulo-secao"><h2>${esc(g.m)}</h2></div><div class="lista-bailes duas">${g.itens.map((b) => cartaoBaile(b, `#/baile/${b.id}`)).join("")}</div>`)
-      .join('<div style="height:10px"></div>');
+      .map((g) => `<div class="mes-titulo">${esc(g.m)}</div><div class="lista-bailes duas">${g.itens.map((b) => cartaoBaile(b, `#/baile/${b.id}`)).join("")}</div>`)
+      .join("");
   }
 
   const des = ctx.api.ouvirBailes((lista, err) => { bailes = lista; erro = err || null; desenhar(); });

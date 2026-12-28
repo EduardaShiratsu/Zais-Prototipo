@@ -60,6 +60,10 @@ export function siglaDia(iso) {
   return parseISO(iso).toLocaleDateString("pt-BR", { weekday: "short" }).replace(".", "").toUpperCase();
 }
 
+export function siglaMes(iso) {
+  return parseISO(iso).toLocaleDateString("pt-BR", { month: "short" }).replace(".", "").toUpperCase();
+}
+
 export function mesAno(iso) {
   return cap(parseISO(iso).toLocaleDateString("pt-BR", { month: "long", year: "numeric" }));
 }
