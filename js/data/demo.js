@@ -154,7 +154,6 @@ export function criarDemo() {
     },
     async habilitarReservas(id, ator) {
       const b = S.bailes[id] || falha("Baile não encontrado.");
-      if (b.turno === "unico") falha("Só bailes de sábado (tarde ou noite) aceitam reserva de mesa.");
       if (b.reservavel && S.ocup[id]) return;
       const cat = S.cativos[b.turno] || {};
       S.ocup[id] = ocupacaoInicial(cat);

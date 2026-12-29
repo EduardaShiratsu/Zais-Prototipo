@@ -153,7 +153,6 @@ export function criarFirebase() {
       const b = await getDoc(refBaile(id));
       if (!b.exists()) falha("Baile não encontrado.");
       const dados = b.data();
-      if (dados.turno === "unico") falha("Só bailes de sábado (tarde ou noite) aceitam reserva de mesa.");
       if (dados.reservavel && (await getDoc(refOcup(id))).exists()) return;
       const cativos = await api.lerCativos(dados.turno);
       const batch = writeBatch(db);
